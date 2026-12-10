@@ -7,6 +7,7 @@ pub(all) enum ElementKind {
   Component
   Group
   External
+  DeploymentNode
 }
 
 ///|
@@ -14,6 +15,17 @@ pub(all) enum ElementKind {
 pub(all) enum LayoutDirection {
   TB
   LR
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum ViewKind {
+  Generic
+  SystemLandscape
+  SystemContext
+  ContainerView
+  ComponentView
+  DeploymentView
 }
 
 ///|
@@ -83,6 +95,7 @@ pub fn Relationship::new(
 pub(all) struct ViewSpec {
   id : String
   title : String
+  view_kind : ViewKind
   scope_id : String?
   include_all : Bool
   includes : Array[String]
@@ -94,13 +107,23 @@ pub(all) struct ViewSpec {
 pub fn ViewSpec::new(
   id : String,
   title~ : String = "",
+  view_kind~ : ViewKind = Generic,
   scope_id~ : String? = None,
   include_all~ : Bool = true,
   includes~ : Array[String] = [],
   excludes~ : Array[String] = [],
   direction~ : LayoutDirection = TB,
 ) -> ViewSpec {
-  { id, title, scope_id, include_all, includes, excludes, direction, }
+  {
+    id,
+    title,
+    view_kind,
+    scope_id,
+    include_all,
+    includes,
+    excludes,
+    direction,
+  }
 }
 
 ///|
@@ -143,5 +166,6 @@ pub fn ElementKind::label(self : ElementKind) -> String {
     Component => "Component"
     Group => "Group"
     External => "External System"
+    DeploymentNode => "Deployment Node"
   }
 }

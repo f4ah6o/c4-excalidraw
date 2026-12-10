@@ -185,7 +185,62 @@ fn Parser::parse_element_stmt(
   parent_id : String?,
 ) -> Unit {
   match kind_kw {
-    "person" | "softwareSystem" | "container" | "component" | "group" => {
+    "containerInstance" | "softwareSystemInstance" => {
+      let target_ref = match self.peek().kind {
+        Ident(t) => {
+          ignore(self.next())
+          t
+        }
+        _ => ""
+      }
+      let mut name = target_ref
+      let mut tech = ""
+      let mut desc = ""
+      let mut kind : @ir.ElementKind = if kind_kw == "containerInstance" {
+        Container
+      } else {
+        External
+      }
+      let tags : Array[String] = []
+      // Copy metadata from referenced element if already parsed
+      for el in self.elements {
+        if el.id == target_ref {
+          name = el.name
+          tech = el.technology
+          desc = el.description
+          kind = el.kind
+          for t in el.tags {
+            tags.push(t)
+          }
+          break
+        }
+      }
+      let id = match explicit_id {
+        Some(eid) => eid
+        None => self.fresh_id("\{target_ref}_inst")
+      }
+      self.elements.push(
+        @ir.Element::new(
+          id,
+          name,
+          kind,
+          technology=tech,
+          description=desc,
+          parent_id~,
+          tags~,
+        ),
+      )
+      if self.peek().kind == LBrace {
+        self.skip_block()
+      }
+    }
+    "person"
+    | "softwareSystem"
+    | "container"
+    | "component"
+    | "group"
+    | "deploymentEnvironment"
+    | "deploymentNode" => {
       let args = self.collect_line_strings()
       let id = match explicit_id {
         Some(eid) => eid
@@ -195,7 +250,9 @@ fn Parser::parse_element_stmt(
       let mut desc = ""
       let mut tech = ""
       let tags : Array[String] = []
-      if kind_kw == "container" || kind_kw == "component" {
+      if kind_kw == "container" ||
+        kind_kw == "component" ||
+        kind_kw == "deploymentNode" {
         if args.length() > 1 {
           desc = args[1]
         }
@@ -228,6 +285,7 @@ fn Parser::parse_element_stmt(
         "container" => Container
         "component" => Component
         "group" => Group
+        "deploymentEnvironment" | "deploymentNode" => DeploymentNode
         _ => Container
       }
       let idx = self.elements.length()
@@ -395,9 +453,31 @@ fn Parser::parse_views_block(self : Parser) -> Unit {
         if view_kw == "systemLandscape" ||
           view_kw == "systemContext" ||
           view_kw == "container" ||
-          view_kw == "component" {
+          view_kw == "component" ||
+          view_kw == "deployment" {
+          let view_kind : @ir.ViewKind = match view_kw {
+            "systemLandscape" => SystemLandscape
+            "systemContext" => SystemContext
+            "container" => ContainerView
+            "component" => ComponentView
+            "deployment" => DeploymentView
+            _ => Generic
+          }
           let mut scope_id : String? = None
-          if view_kw != "systemLandscape" {
+          if view_kw == "deployment" {
+            // deployment <* | system> <env> [key] [description]
+            match self.peek().kind {
+              Star | Ident(_) => ignore(self.next())
+              _ => ()
+            }
+            match self.peek().kind {
+              Ident(env_id) | Str(env_id) => {
+                scope_id = Some(env_id)
+                ignore(self.next())
+              }
+              _ => ()
+            }
+          } else if view_kw != "systemLandscape" {
             match self.peek().kind {
               Ident(sc) => {
                 scope_id = Some(sc)
@@ -406,13 +486,21 @@ fn Parser::parse_views_block(self : Parser) -> Unit {
               _ => ()
             }
           }
-          let args = self.collect_line_strings()
-          let view_id = if args.length() > 0 {
-            args[0]
-          } else {
-            "\{view_kw}_\{self.views.length() + 1}"
+          // View key can be an unquoted identifier or a quoted string
+          let mut view_id = "\{view_kw}_\{self.views.length() + 1}"
+          match self.peek().kind {
+            Ident(k) => {
+              view_id = k
+              ignore(self.next())
+            }
+            Str(k) => {
+              view_id = k
+              ignore(self.next())
+            }
+            _ => ()
           }
-          let mut title = if args.length() > 1 { args[1] } else { view_id }
+          let args = self.collect_line_strings()
+          let mut title = if args.length() > 0 { args[0] } else { view_id }
           let mut include_all = false
           let includes : Array[String] = []
           let excludes : Array[String] = []
@@ -479,6 +567,7 @@ fn Parser::parse_views_block(self : Parser) -> Unit {
             @ir.ViewSpec::new(
               view_id,
               title~,
+              view_kind~,
               scope_id~,
               include_all~,
               includes~,

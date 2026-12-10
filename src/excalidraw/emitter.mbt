@@ -23,6 +23,8 @@ fn palette_for(el : @ir.Element, is_group : Bool) -> Palette {
         { background: "#999999", stroke: "#6b6b6b", text_color: "#ffffff", }
       Group =>
         { background: "transparent", stroke: "#666666", text_color: "#333333", }
+      DeploymentNode =>
+        { background: "#ffffff", stroke: "#677f90", text_color: "#344f63", }
     }
   }
   {

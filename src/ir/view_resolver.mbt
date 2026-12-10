@@ -26,6 +26,35 @@ pub fn C4Model::resolve_views(
 }
 
 ///|
+fn is_descendant(
+  by_id : Map[String, Element],
+  el_id : String,
+  ancestor_id : String,
+) -> Bool {
+  let mut cur : String? = match by_id.get(el_id) {
+    Some(e) => e.parent_id
+    None => None
+  }
+  let mut steps = 0
+  while steps < 32 {
+    match cur {
+      Some(pid) => {
+        if pid == ancestor_id {
+          return true
+        }
+        cur = match by_id.get(pid) {
+          Some(pe) => pe.parent_id
+          None => None
+        }
+      }
+      None => return false
+    }
+    steps += 1
+  }
+  false
+}
+
+///|
 fn C4Model::resolve_single_view(
   self : C4Model,
   view : ViewSpec,
@@ -40,18 +69,34 @@ fn C4Model::resolve_single_view(
     excluded_ids[ex] = true
   }
   if view.include_all {
-    match view.scope_id {
-      None =>
+    match (view.view_kind, view.scope_id) {
+      (SystemContext, Some(scope)) => {
+        // System Context: show scope system (NOT its children) + connected Persons / Systems
+        if by_id.contains(scope) && !excluded_ids.contains(scope) {
+          included_ids[scope] = true
+        }
+        for rel in self.relationships {
+          if rel.source_id == scope && !excluded_ids.contains(rel.target_id) {
+            included_ids[rel.target_id] = true
+          }
+          if rel.target_id == scope && !excluded_ids.contains(rel.source_id) {
+            included_ids[rel.source_id] = true
+          }
+        }
+      }
+      (DeploymentView, Some(env_id)) =>
+        // Deployment view: include all descendants of the deployment environment
         for el in self.elements {
-          if !excluded_ids.contains(el.id) {
+          if is_descendant(by_id, el.id, env_id) &&
+            !excluded_ids.contains(el.id) {
             included_ids[el.id] = true
           }
         }
-      Some(scope) => {
-        // Include scope element itself, its direct children, and external elements connected to them
+      (_, Some(scope)) => {
+        // Container / Component / Generic scoped view:
+        // Include scope element, its direct children, and external elements connected to direct children
         let scoped_set : Map[String, Bool] = Map([])
         if by_id.contains(scope) {
-          scoped_set[scope] = true
           included_ids[scope] = true
         }
         for el in self.elements {
@@ -71,6 +116,12 @@ fn C4Model::resolve_single_view(
           }
         }
       }
+      (_, None) =>
+        for el in self.elements {
+          if el.kind != DeploymentNode && !excluded_ids.contains(el.id) {
+            included_ids[el.id] = true
+          }
+        }
     }
   } else {
     for inc in view.includes {
@@ -79,7 +130,6 @@ fn C4Model::resolve_single_view(
       }
     }
   }
-  // Ensure ancestors of included elements are also included if they are groups or in scope
   let resolved_elements : Array[Element] = []
   for el in self.elements {
     if included_ids.contains(el.id) {
@@ -118,32 +168,78 @@ fn C4Model::resolve_single_view(
 }
 
 ///|
+fn default_tags_for_kind(kind : ElementKind) -> Array[String] {
+  match kind {
+    Person => ["Element", "Person"]
+    System => ["Element", "Software System"]
+    External => ["Element", "Software System", "External"]
+    Container => ["Element", "Container"]
+    Component => ["Element", "Component"]
+    Group => ["Element", "Group"]
+    DeploymentNode => ["Element", "Deployment Node"]
+  }
+}
+
+///|
 fn merge_element_style(
   el : Element,
   tag_styles : Map[String, ElementStyle],
 ) -> ElementStyle {
-  let mut bg = el.style.background
-  let mut stroke = el.style.stroke
-  let mut text_color = el.style.text_color
-  let mut shape = el.style.shape
-  for tag in el.tags {
+  let mut bg : String? = None
+  let mut stroke : String? = None
+  let mut text_color : String? = None
+  let mut shape : String? = None
+  // Apply built-in kind tags first, then explicit element tags (later tags override earlier ones)
+  for tag in default_tags_for_kind(el.kind) {
     match tag_styles.get(tag) {
       Some(ts) => {
-        if bg is None {
+        if ts.background is Some(_) {
           bg = ts.background
         }
-        if stroke is None {
+        if ts.stroke is Some(_) {
           stroke = ts.stroke
         }
-        if text_color is None {
+        if ts.text_color is Some(_) {
           text_color = ts.text_color
         }
-        if shape is None {
+        if ts.shape is Some(_) {
           shape = ts.shape
         }
       }
       None => ()
     }
+  }
+  for tag in el.tags {
+    match tag_styles.get(tag) {
+      Some(ts) => {
+        if ts.background is Some(_) {
+          bg = ts.background
+        }
+        if ts.stroke is Some(_) {
+          stroke = ts.stroke
+        }
+        if ts.text_color is Some(_) {
+          text_color = ts.text_color
+        }
+        if ts.shape is Some(_) {
+          shape = ts.shape
+        }
+      }
+      None => ()
+    }
+  }
+  // Explicit element inline style takes highest priority
+  if el.style.background is Some(_) {
+    bg = el.style.background
+  }
+  if el.style.stroke is Some(_) {
+    stroke = el.style.stroke
+  }
+  if el.style.text_color is Some(_) {
+    text_color = el.style.text_color
+  }
+  if el.style.shape is Some(_) {
+    shape = el.style.shape
   }
   { background: bg, stroke, text_color, shape, }
 }

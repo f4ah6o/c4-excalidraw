@@ -29,6 +29,11 @@ fn is_ident_char(c : Char) -> Bool {
 }
 
 ///|
+fn is_hex_digit(c : Char) -> Bool {
+  (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}
+
+///|
 fn tokenize(input : String) -> Array[Token] {
   let chars = input.to_array()
   let n = chars.length()
@@ -45,6 +50,18 @@ fn tokenize(input : String) -> Array[Token] {
       tokens.push({ kind: Newline, line, })
       line += 1
       i += 1
+      continue
+    }
+    // Hex color literal like #ffffff or #fff (not a comment)
+    if c == '#' && i + 1 < n && is_hex_digit(chars[i + 1]) {
+      let buf = StringBuilder()
+      buf.write_char('#')
+      i += 1
+      while i < n && is_hex_digit(chars[i]) {
+        buf.write_char(chars[i])
+        i += 1
+      }
+      tokens.push({ kind: Ident(buf.to_string()), line, })
       continue
     }
     // Line comment // or #

@@ -29,31 +29,45 @@ pub(all) struct LayoutResult {
 }
 
 ///|
-fn measure_leaf_size(el : @ir.Element) -> (Double, Double) {
-  let name_len = el.name.length()
-  let tech_len = if el.technology.is_empty() {
-    el.kind.label().length() + 2
-  } else {
-    el.kind.label().length() + el.technology.length() + 4
+fn display_width(s : String) -> Int32 {
+  let mut w = 0
+  for c in s {
+    if c.to_int() > 127 {
+      w += 2
+    } else {
+      w += 1
+    }
   }
-  let max_chars = if name_len > tech_len { name_len } else { tech_len }
-  let base_w = max_chars.to_double() * 9.0 + 48.0
-  let width = if base_w < 200.0 {
-    200.0
-  } else if base_w > 320.0 {
-    320.0
+  w
+}
+
+///|
+fn measure_leaf_size(el : @ir.Element) -> (Double, Double) {
+  let name_w = display_width(el.name)
+  let tech_w = if el.technology.is_empty() {
+    display_width(el.kind.label()) + 2
+  } else {
+    display_width(el.kind.label()) + display_width(el.technology) + 4
+  }
+  let max_cols = if name_w > tech_w { name_w } else { tech_w }
+  let base_w = max_cols.to_double() * 8.5 + 48.0
+  let width = if base_w < 220.0 {
+    220.0
+  } else if base_w > 360.0 {
+    360.0
   } else {
     base_w
   }
   let desc_lines = if el.description.is_empty() {
     0
   } else {
-    let chars_per_line = (width / 8.5).to_int()
-    let cpl = if chars_per_line < 16 { 16 } else { chars_per_line }
-    (el.description.length() + cpl - 1) / cpl
+    let cols_per_line = ((width - 24.0) / 8.5).to_int()
+    let cpl = if cols_per_line < 18 { 18 } else { cols_per_line }
+    let dw = display_width(el.description)
+    (dw + cpl - 1) / cpl
   }
-  let base_h = 84.0 + desc_lines.to_double() * 18.0
-  let height = if base_h < 100.0 { 100.0 } else { base_h }
+  let base_h = 84.0 + desc_lines.to_double() * 20.0
+  let height = if base_h < 108.0 { 108.0 } else { base_h }
   (width, height)
 }
 

@@ -42,6 +42,7 @@ pub(all) enum ElementKind {
   Component
   Group
   External
+  DeploymentNode
 }
 pub fn ElementKind::label(Self) -> String
 
@@ -80,16 +81,27 @@ pub(all) struct ResolvedView {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum ViewKind {
+  Generic
+  SystemLandscape
+  SystemContext
+  ContainerView
+  ComponentView
+  DeploymentView
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct ViewSpec {
   id : String
   title : String
+  view_kind : ViewKind
   scope_id : String?
   include_all : Bool
   includes : Array[String]
   excludes : Array[String]
   direction : LayoutDirection
 }
-pub fn ViewSpec::new(String, title? : String, scope_id? : String?, include_all? : Bool, includes? : Array[String], excludes? : Array[String], direction? : LayoutDirection) -> Self
+pub fn ViewSpec::new(String, title? : String, view_kind? : ViewKind, scope_id? : String?, include_all? : Bool, includes? : Array[String], excludes? : Array[String], direction? : LayoutDirection) -> Self
 
 // Type aliases
 
