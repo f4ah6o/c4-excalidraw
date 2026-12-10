@@ -9,6 +9,14 @@ Convert **LikeC4** (`.c4`) and **Structurizr** (`.dsl`) C4 models into **Excalid
 - **Pure MoonBit Layout Engine** (hierarchical layered layout, `TB`/`LR` directions, crossing minimization, compound/group bounding boxes)
 - **Excalidraw v2 Emitter** with C4 color palette, bound text labels (`containerId`), and bound arrows (`startBinding` / `endBinding`)
 
+## Install
+
+### Precompiled binary via [moon-binstall](https://github.com/f4ah6o/moon-binstall)
+
+```bash
+moon binstall f4ah6o/c4-excalidraw
+```
+
 ## Usage
 
 ### Build & Run (Native / JS)

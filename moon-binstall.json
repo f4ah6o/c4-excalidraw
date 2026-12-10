@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/f4ah6o/c4-excalidraw",
+  "packages": [
+    {
+      "package": "cmd/main",
+      "binary": "c4-excalidraw",
+      "pkg-url": "{repo}/releases/download/{version}/{bin}-{target}",
+      "pkg-fmt": "bin"
+    }
+  ]
+}

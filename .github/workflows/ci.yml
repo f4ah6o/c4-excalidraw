@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hustcer/setup-moonbit@v1
+      - name: Update registry
+        run: moon update
+      - name: Check
+        run: moon check
+      - name: Test
+        run: moon test
+      - name: Build native
+        run: moon build --target native --release
+      - name: Build JS
+        run: moon build --target js --release
