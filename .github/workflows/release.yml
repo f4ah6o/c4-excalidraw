@@ -21,7 +21,7 @@ jobs:
       - uses: f4ah6o/calver-action@dfd57cf474631b778e41478cbb183b34bd487545
         id: calver
         with:
-          format: YYYY.M.PATCH
+          format: YYYY.MM.PATCH
           timezone: Asia/Tokyo
 
   build:
