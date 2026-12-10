@@ -1,0 +1,44 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "f4ah6o/c4-excalidraw/layout"
+
+import {
+  "f4ah6o/c4-excalidraw/ir",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn compute_layout(@ir.ResolvedView) -> LayoutResult
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct LayoutResult {
+  view_id : String
+  title : String
+  nodes : Array[PositionedNode]
+  edges : Array[PositionedEdge]
+}
+
+#derive(@debug.Debug)
+pub(all) struct PositionedEdge {
+  relationship : @ir.Relationship
+  start_x : Double
+  start_y : Double
+  end_x : Double
+  end_y : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct PositionedNode {
+  element : @ir.Element
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+  is_group : Bool
+}
+
+// Type aliases
+
+// Traits

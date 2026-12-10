@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "f4ah6o/c4-excalidraw/lib"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn convert(String, format? : InputFormat, filename? : String, view_filter? : String?) -> Result[Array[ViewOutput], String]
+
+pub fn convert_likec4(String, view_filter? : String?) -> Result[Array[ViewOutput], String]
+
+pub fn convert_structurizr(String, view_filter? : String?) -> Result[Array[ViewOutput], String]
+
+pub fn detect_format(String, filename? : String) -> InputFormat
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum InputFormat {
+  Auto
+  LikeC4
+  Structurizr
+}
+
+#derive(@debug.Debug)
+pub(all) struct ViewOutput {
+  view_id : String
+  excalidraw_json : String
+}
+
+// Type aliases
+
+// Traits

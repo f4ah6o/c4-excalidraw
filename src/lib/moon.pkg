@@ -1,0 +1,11 @@
+import {
+  "f4ah6o/c4-excalidraw/ir",
+  "f4ah6o/c4-excalidraw/likec4",
+  "f4ah6o/c4-excalidraw/structurizr",
+  "f4ah6o/c4-excalidraw/layout",
+  "f4ah6o/c4-excalidraw/excalidraw",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"

@@ -1,0 +1,96 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "f4ah6o/c4-excalidraw/ir"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct C4Model {
+  title : String
+  elements : Array[Element]
+  relationships : Array[Relationship]
+  views : Array[ViewSpec]
+  tag_styles : Map[String, ElementStyle]
+}
+pub fn C4Model::new(title? : String, elements? : Array[Element], relationships? : Array[Relationship], views? : Array[ViewSpec], tag_styles? : Map[String, ElementStyle]) -> Self
+pub fn C4Model::resolve_views(Self, view_filter? : String?) -> Array[ResolvedView]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Element {
+  id : String
+  name : String
+  kind : ElementKind
+  technology : String
+  description : String
+  parent_id : String?
+  tags : Array[String]
+  style : ElementStyle
+}
+pub fn Element::new(String, String, ElementKind, technology? : String, description? : String, parent_id? : String?, tags? : Array[String], style? : ElementStyle) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ElementKind {
+  Person
+  System
+  Container
+  Component
+  Group
+  External
+}
+pub fn ElementKind::label(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ElementStyle {
+  background : String?
+  stroke : String?
+  text_color : String?
+  shape : String?
+}
+pub fn ElementStyle::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LayoutDirection {
+  TB
+  LR
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Relationship {
+  source_id : String
+  target_id : String
+  label : String
+  technology : String
+  tags : Array[String]
+}
+pub fn Relationship::new(String, String, label? : String, technology? : String, tags? : Array[String]) -> Self
+
+#derive(@debug.Debug)
+pub(all) struct ResolvedView {
+  id : String
+  title : String
+  direction : LayoutDirection
+  elements : Array[Element]
+  relationships : Array[Relationship]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ViewSpec {
+  id : String
+  title : String
+  scope_id : String?
+  include_all : Bool
+  includes : Array[String]
+  excludes : Array[String]
+  direction : LayoutDirection
+}
+pub fn ViewSpec::new(String, title? : String, scope_id? : String?, include_all? : Bool, includes? : Array[String], excludes? : Array[String], direction? : LayoutDirection) -> Self
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,7 @@
+import {
+  "f4ah6o/c4-excalidraw/lib",
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+
+pkgtype(kind: "executable")

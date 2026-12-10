@@ -1,0 +1,40 @@
+specification {
+  element actor {
+    style {
+      shape person
+    }
+  }
+  element system
+  element container
+}
+
+model {
+  customer = actor 'Customer' 'End user accessing the platform'
+
+  cloud = system 'Cloud Platform' {
+    webapp = container 'Web App' 'Single-page web application' 'React / TypeScript'
+    api = container 'API Gateway' 'Routes and authenticates requests' 'Go'
+    db = container 'Primary Database' 'Stores transactional data' 'PostgreSQL'
+
+    webapp -> api 'Calls API' 'HTTPS/JSON'
+    api -> db 'Reads & Writes' 'SQL'
+  }
+
+  email = external 'Email Service' 'Sends transactional emails'
+
+  customer -> cloud.webapp 'Uses' 'HTTPS'
+  cloud.api -> email 'Sends notifications' 'SMTP'
+}
+
+views {
+  view index {
+    title 'Cloud Platform - Overview'
+    include *
+  }
+
+  view cloud_containers of cloud {
+    title 'Cloud Platform - Containers'
+    include *
+    autoLayout LeftRight
+  }
+}
