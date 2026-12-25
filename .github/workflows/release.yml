@@ -15,7 +15,7 @@ jobs:
     outputs:
       version: ${{ steps.calver.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: f4ah6o/calver-action@dfd57cf474631b778e41478cbb183b34bd487545
@@ -39,7 +39,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: hustcer/setup-moonbit@v1
       - name: Resolve dependencies
         run: moon update
@@ -57,7 +57,7 @@ jobs:
           cp -- "$binary" "release/c4-excalidraw-${{ matrix.platform }}"
           chmod 755 "release/c4-excalidraw-${{ matrix.platform }}"
           "./release/c4-excalidraw-${{ matrix.platform }}" --help
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.platform }}
           path: release/*
@@ -69,10 +69,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: native-*
           path: release
